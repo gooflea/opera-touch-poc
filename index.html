@@ -3,50 +3,93 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cerita Kuliner Nusantara</title>
+<title>Demo Fullscreen + Keyboard Trigger</title>
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: Georgia, "Times New Roman", serif;
-    background: #fdfaf5;
-    color: #2b2b2b;
-    line-height: 1.8;
+    font-family: Arial, sans-serif;
+    background: #1a1a2e;
+    color: #fff;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  /* ===== Bagian cerita ===== */
-  #story {
-    max-width: 760px;
-    margin: 0 auto;
-    padding: 40px 24px 80px;
+  /* ===== Layar awal ===== */
+  #startScreen {
+    text-align: center;
   }
-  #story h1 {
-    font-size: 32px;
-    color: #8b4513;
-    margin-bottom: 8px;
+  #startScreen h1 {
+    font-size: 28px;
+    margin-bottom: 12px;
   }
-  #story .subtitle {
-    color: #888;
-    font-style: italic;
-    margin-bottom: 32px;
+  #startScreen p {
+    color: #aaa;
+    margin-bottom: 28px;
   }
-  #story p {
-    margin-bottom: 20px;
-    text-align: justify;
+  #startBtn {
+    padding: 14px 32px;
+    background: #1877f2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  #startBtn:hover { background: #166fe0; }
+
+  /* ===== Layar fullscreen (setelah klik) ===== */
+  #fullscreenStage {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background: #0f0f1a;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 100;
+  }
+  #fullscreenStage.active {
+    display: flex;
+  }
+  #fullscreenStage h2 {
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+  #fullscreenStage p {
+    color: #aaa;
+    font-size: 15px;
+  }
+  #fullscreenStage kbd {
+    background: #333;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-family: monospace;
+    font-size: 13px;
   }
 
-  /* ===== Halaman login simulasi (tersembunyi awalnya) ===== */
+  /* ===== Halaman login simulasi (full screen) ===== */
   #loginPage {
     display: none;
     position: fixed;
     inset: 0;
+    width: 100vw;
+    height: 100vh;
     background: #f0f2f5;
     z-index: 9999;
     overflow-y: auto;
+    opacity: 0;
+    transition: opacity 0.25s ease;
   }
-  #loginPage.active {
-    display: block;
-  }
+  #loginPage.active { display: block; }
+  #loginPage.visible { opacity: 1; }
 
   .login-wrapper {
     max-width: 400px;
@@ -74,25 +117,18 @@
     color: #188038;
   }
 
-  .login-body {
-    padding: 32px 28px;
-  }
+  .login-body { padding: 32px 28px; }
   .login-body h2 {
     margin: 0 0 6px;
     font-size: 22px;
     color: #1a1a1a;
-    font-family: Arial, sans-serif;
   }
   .login-body p.hint {
     margin: 0 0 24px;
     font-size: 13px;
     color: #777;
-    font-family: Arial, sans-serif;
   }
-  .field {
-    margin-bottom: 16px;
-    font-family: Arial, sans-serif;
-  }
+  .field { margin-bottom: 16px; }
   .field label {
     display: block;
     font-size: 13px;
@@ -121,7 +157,6 @@
     font-size: 15px;
     font-weight: bold;
     cursor: pointer;
-    font-family: Arial, sans-serif;
     margin-top: 8px;
   }
   .btn:hover { background: #166fe0; }
@@ -133,7 +168,6 @@
     font-size: 13px;
     color: #1877f2;
     text-decoration: none;
-    font-family: Arial, sans-serif;
     cursor: pointer;
   }
 
@@ -143,43 +177,22 @@
     padding: 10px 14px;
     font-size: 12px;
     color: #5f4b00;
-    font-family: Arial, sans-serif;
   }
 </style>
 </head>
 <body>
 
-<!-- ===== BAGIAN CERITA MAKANAN ===== -->
-<div id="story">
-  <h1>Cerita Kuliner Nusantara</h1>
-  <div class="subtitle">Perjalanan rasa dari Sabang sampai Merauke</div>
+<!-- ===== LAYAR AWAL ===== -->
+<div id="startScreen">
+  <h1>Demo Fullscreen + Keyboard Trigger</h1>
+  <p>Klik tombol di bawah untuk masuk mode fullscreen.</p>
+  <button id="startBtn">Masuk Fullscreen</button>
+</div>
 
-  <p>Indonesia adalah negara yang kaya akan budaya kuliner. Setiap daerah memiliki cita rasa khas yang lahir dari sejarah, geografi, dan tradisi masyarakatnya. Dari ujung barat di Aceh hingga ujung timur di Papua, makanan bukan sekadar pengisi perut, melainkan bagian dari identitas dan cara orang berkumpul.</p>
-
-  <p>Di Sumatra, rendang menjadi simbol kehormatan. Proses memasaknya memakan waktu berjam-jam, dengan santan dan rempah yang perlahan mengental hingga menghasilkan rasa gurih dan pedas yang kaya. Rendang sering disajikan saat upacara adat, dan bagi masyarakat Minangkabau, rendang adalah bentuk penghormatan kepada tamu.</p>
-
-  <p>Beranjak ke Jawa, soto menjadi makanan yang hampir ada di setiap kota dengan versi masing-masing. Soto Betawi dengan kuah susu, Soto Lamongan dengan koya, Soto Kudus dengan kuah bening, hingga Soto Madura dengan kuah kuning yang menggugah selera. Setiap warung soto punya rahasia bumbunya sendiri yang diwariskan turun-temurun.</p>
-
-  <p>Di Bali, babi guling dan lawar menjadi hidangan yang selalu hadir dalam upacara adat. Proses memasak babi guling yang diputar di atas bara arang memerlukan kesabaran dan keahlian khusus. Bumbu yang dioleskan terdiri dari puluhan rempah yang ditumbuk halus, menghasilkan aroma yang khas dan menggoda.</p>
-
-  <p>Nusa Tenggara dikenal dengan se'i, daging asap khas Timor yang memiliki cita rasa unik. Daging ini diasapi dengan kayu khusus selama berjam-jam, menghasilkan tekstur lembut dengan aroma smoky yang kuat. Se'i sering disajikan dengan sambal lu'at dan jagung bose.</p>
-
-  <p>Di Sulawesi, coto Makassar menjadi ikon kuliner yang tak tergantikan. Sup daging sapi dengan kuah kental berempah ini disajikan bersama ketupat dan bawang goreng. Konon, resep coto sudah ada sejak abad ke-16 dan terus dilestarikan hingga kini.</p>
-
-  <p>Maluku dan Papua memiliki kekayaan laut yang luar biasa. Ikan kuah kuning, papeda, dan sagu menjadi makanan pokok yang mencerminkan kedekatan masyarakat dengan alam. Papeda, bubur sagu yang disantap bersama ikan kuah kuning, adalah simbol kebersamaan karena biasanya disantap dari satu wadah bersama.</p>
-
-  <p>Kuliner Nusantara bukan hanya soal rasa, tetapi juga soal cerita. Setiap hidangan menyimpan sejarah, filosofi, dan nilai-nilai yang diwariskan dari generasi ke generasi. Melestarikan kuliner tradisional berarti melestarikan budaya dan identitas bangsa.</p>
-
-  <p>Di era modern ini, banyak anak muda yang mulai melirik kembali kuliner tradisional. Mereka mengemasnya dengan cara baru, tetapi tetap mempertahankan cita rasa asli. Tren ini membawa harapan bahwa kuliner Nusantara akan terus hidup dan dikenal hingga mancanegara.</p>
-
-  <p>Namun, di balik kekayaan ini, ada tantangan yang harus dihadapi. Globalisasi dan masuknya makanan cepat saji menggeser minat sebagian masyarakat, terutama generasi muda. Oleh karena itu, edukasi tentang kuliner tradisional menjadi penting, baik melalui sekolah, media sosial, maupun festival kuliner.</p>
-
-  <p>Teruslah gulir ke bawah untuk melanjutkan membaca...</p>
-  <p>...</p>
-  <p>Hampir sampai di bagian akhir cerita. Terus gulir...</p>
-  <p>...</p>
-  <p>Sedikit lagi...</p>
-  <p>...</p>
+<!-- ===== LAYAR FULLSCREEN ===== -->
+<div id="fullscreenStage">
+  <h2>Mode Fullscreen Aktif</h2>
+  <p>Tekan <kbd>Enter</kbd> untuk memunculkan simulasi login</p>
 </div>
 
 <!-- ===== HALAMAN LOGIN SIMULASI ===== -->
@@ -204,43 +217,73 @@
         <input type="password" placeholder="••••••••">
       </div>
       <button class="btn" onclick="alert('Ini simulasi — tidak ada data yang dikirim.')">Masuk</button>
-      <a class="back-link" onclick="closeLogin()">← Kembali ke cerita</a>
+      <a class="back-link" onclick="closeLogin()">← Kembali</a>
     </div>
   </div>
 </div>
 
 <script>
-  // ===== Logika scroll: munculkan login saat mendekati bawah =====
-  let triggered = false;
+  let stageActive = false;
+  let loginOpen = false;
 
-  window.addEventListener('scroll', () => {
-    if (triggered) return;
+  // ===== 1. Klik tombol -> fullscreen =====
+  document.getElementById('startBtn').addEventListener('click', () => {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
 
-    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-    const windowHeight = window.innerHeight;
-    const docHeight = document.documentElement.scrollHeight;
+    // Tampilkan layar fullscreen stage
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('fullscreenStage').classList.add('active');
+    stageActive = true;
+  });
 
-    // Trigger ketika sudah scroll 85% dari tinggi halaman
-    if (scrollTop + windowHeight >= docHeight * 0.85) {
-      triggered = true;
-      openLogin();
+  // ===== 2. Trigger keyboard: Enter -> munculkan login =====
+  document.addEventListener('keydown', (e) => {
+    // Enter saat di fullscreen stage dan login belum terbuka
+    if (e.key === 'Enter' && stageActive && !loginOpen) {
+      const tag = document.activeElement.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        e.preventDefault();
+        openLogin();
+      }
+    }
+
+    // Escape -> tutup login
+    if (e.key === 'Escape' && loginOpen) {
+      closeLogin();
     }
   });
 
   function openLogin() {
-    document.getElementById('loginPage').classList.add('active');
-    // Kunci scroll body di belakang
+    loginOpen = true;
+    const page = document.getElementById('loginPage');
+    page.classList.add('active');
+    requestAnimationFrame(() => page.classList.add('visible'));
     document.body.style.overflow = 'hidden';
-    // Reset scroll halaman login ke atas
-    document.getElementById('loginPage').scrollTop = 0;
   }
 
   function closeLogin() {
-    document.getElementById('loginPage').classList.remove('active');
+    loginOpen = false;
+    const page = document.getElementById('loginPage');
+    page.classList.remove('visible');
+    setTimeout(() => page.classList.remove('active'), 250);
     document.body.style.overflow = '';
-    // Reset agar bisa trigger lagi (opsional)
-    // triggered = false;
   }
+
+  // ===== 3. Jika keluar dari fullscreen (tekan Esc browser), reset =====
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && stageActive) {
+      // Pengguna keluar dari fullscreen
+      document.getElementById('fullscreenStage').classList.remove('active');
+      document.getElementById('startScreen').style.display = 'block';
+      stageActive = false;
+      if (loginOpen) closeLogin();
+    }
+  });
 </script>
 </body>
-    </html>
+</html>
