@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Fullscreen + File Picker (Android)</title>
+<title>File Picker -> Fullscreen (Android)</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,7 +13,6 @@
     overflow: hidden;
   }
 
-  /* Layar awal: 1 tap untuk memicu fullscreen + picker */
   #startScreen {
     height: 100vh;
     display: flex; flex-direction: column;
@@ -29,7 +28,6 @@
   }
   #startBtn:active { background: #166fe0; }
 
-  /* Layar fullscreen setelah file dipilih */
   #stage {
     display: none;
     position: fixed; inset: 0;
@@ -44,7 +42,6 @@
   #stage h2 { font-size: 22px; margin-bottom: 8px; }
   #stage p { color: #aaa; font-size: 14px; margin: 4px 0; word-break: break-all; }
 
-  /* Input file asli (disembunyikan secara visual, tetap bisa dipicu .click()) */
   #fileInput {
     position: absolute;
     width: 1px; height: 1px;
@@ -74,22 +71,21 @@
   const fileName = document.getElementById('fileName');
   const fileSize = document.getElementById('fileSize');
 
-  // 1. Tap tombol -> fullscreen + langsung buka file picker
   startBtn.addEventListener('click', () => {
-    // A. Minta fullscreen (tidak di-await agar gesture tidak terputus)
+    // 1. PICUU PICKER DULU (wajib di awal gesture, jangan ada await sebelumnya)
+    fileInput.value = '';
+    fileInput.click();
+
+    // 2. BARU minta fullscreen di task yang sama (tanpa await)
     const el = document.documentElement;
     if (el.requestFullscreen) {
       el.requestFullscreen().catch(() => {});
     } else if (el.webkitRequestFullscreen) {
       el.webkitRequestFullscreen();
     }
-
-    // B. Langsung picu file picker (masih di dalam handler tap yang sama)
-    fileInput.value = '';
-    fileInput.click();
   });
 
-  // 2. Setelah file dipilih -> tampilkan layar penuh dengan info file
+  // Setelah file dipilih -> tampilkan info di layar penuh
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
@@ -100,7 +96,7 @@
     fileName.textContent = file.name;
     fileSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
 
-    // Pastikan tetap fullscreen setelah file dipilih
+    // Coba pastikan fullscreen tetap aktif setelah picker ditutup
     const el = document.documentElement;
     if (!document.fullscreenElement) {
       if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
