@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cerita Kuliner Nusantara</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    background: #fdfaf5;
+    color: #2b2b2b;
+    line-height: 1.8;
+  }
+
+  /* ===== Bagian cerita ===== */
+  #story {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+  #story h1 {
+    font-size: 32px;
+    color: #8b4513;
+    margin-bottom: 8px;
+  }
+  #story .subtitle {
+    color: #888;
+    font-style: italic;
+    margin-bottom: 32px;
+  }
+  #story p {
+    margin-bottom: 20px;
+    text-align: justify;
+  }
+
+  /* ===== Halaman login simulasi (tersembunyi awalnya) ===== */
+  #loginPage {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #f0f2f5;
+    z-index: 9999;
+    overflow-y: auto;
+  }
+  #loginPage.active {
+    display: block;
+  }
+
+  .login-wrapper {
+    max-width: 400px;
+    margin: 60px auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+
+  /* Address bar palsu di dalam halaman login */
+  .fake-address-bar {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    background: #f1f3f4;
+    border-bottom: 1px solid #dadce0;
+    font-family: "Segoe UI", monospace;
+    font-size: 13px;
+    color: #202124;
+    user-select: all;
+  }
+  .lock-icon {
+    margin-right: 8px;
+    color: #188038;
+  }
+
+  .login-body {
+    padding: 32px 28px;
+  }
+  .login-body h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #1a1a1a;
+    font-family: Arial, sans-serif;
+  }
+  .login-body p.hint {
+    margin: 0 0 24px;
+    font-size: 13px;
+    color: #777;
+    font-family: Arial, sans-serif;
+  }
+  .field {
+    margin-bottom: 16px;
+    font-family: Arial, sans-serif;
+  }
+  .field label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #444;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+  }
+  .field input:focus {
+    border-color: #1877f2;
+    box-shadow: 0 0 0 2px rgba(24,119,242,0.15);
+  }
+  .btn {
+    width: 100%;
+    padding: 11px;
+    background: #1877f2;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    margin-top: 8px;
+  }
+  .btn:hover { background: #166fe0; }
+
+  .back-link {
+    display: block;
+    text-align: center;
+    margin-top: 16px;
+    font-size: 13px;
+    color: #1877f2;
+    text-decoration: none;
+    font-family: Arial, sans-serif;
+    cursor: pointer;
+  }
+
+  .warning-banner {
+    background: #fef7e0;
+    border-left: 4px solid #f9ab00;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #5f4b00;
+    font-family: Arial, sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== BAGIAN CERITA MAKANAN ===== -->
+<div id="story">
+  <h1>Cerita Kuliner Nusantara</h1>
+  <div class="subtitle">Perjalanan rasa dari Sabang sampai Merauke</div>
+
+  <p>Indonesia adalah negara yang kaya akan budaya kuliner. Setiap daerah memiliki cita rasa khas yang lahir dari sejarah, geografi, dan tradisi masyarakatnya. Dari ujung barat di Aceh hingga ujung timur di Papua, makanan bukan sekadar pengisi perut, melainkan bagian dari identitas dan cara orang berkumpul.</p>
+
+  <p>Di Sumatra, rendang menjadi simbol kehormatan. Proses memasaknya memakan waktu berjam-jam, dengan santan dan rempah yang perlahan mengental hingga menghasilkan rasa gurih dan pedas yang kaya. Rendang sering disajikan saat upacara adat, dan bagi masyarakat Minangkabau, rendang adalah bentuk penghormatan kepada tamu.</p>
+
+  <p>Beranjak ke Jawa, soto menjadi makanan yang hampir ada di setiap kota dengan versi masing-masing. Soto Betawi dengan kuah susu, Soto Lamongan dengan koya, Soto Kudus dengan kuah bening, hingga Soto Madura dengan kuah kuning yang menggugah selera. Setiap warung soto punya rahasia bumbunya sendiri yang diwariskan turun-temurun.</p>
+
+  <p>Di Bali, babi guling dan lawar menjadi hidangan yang selalu hadir dalam upacara adat. Proses memasak babi guling yang diputar di atas bara arang memerlukan kesabaran dan keahlian khusus. Bumbu yang dioleskan terdiri dari puluhan rempah yang ditumbuk halus, menghasilkan aroma yang khas dan menggoda.</p>
+
+  <p>Nusa Tenggara dikenal dengan se'i, daging asap khas Timor yang memiliki cita rasa unik. Daging ini diasapi dengan kayu khusus selama berjam-jam, menghasilkan tekstur lembut dengan aroma smoky yang kuat. Se'i sering disajikan dengan sambal lu'at dan jagung bose.</p>
+
+  <p>Di Sulawesi, coto Makassar menjadi ikon kuliner yang tak tergantikan. Sup daging sapi dengan kuah kental berempah ini disajikan bersama ketupat dan bawang goreng. Konon, resep coto sudah ada sejak abad ke-16 dan terus dilestarikan hingga kini.</p>
+
+  <p>Maluku dan Papua memiliki kekayaan laut yang luar biasa. Ikan kuah kuning, papeda, dan sagu menjadi makanan pokok yang mencerminkan kedekatan masyarakat dengan alam. Papeda, bubur sagu yang disantap bersama ikan kuah kuning, adalah simbol kebersamaan karena biasanya disantap dari satu wadah bersama.</p>
+
+  <p>Kuliner Nusantara bukan hanya soal rasa, tetapi juga soal cerita. Setiap hidangan menyimpan sejarah, filosofi, dan nilai-nilai yang diwariskan dari generasi ke generasi. Melestarikan kuliner tradisional berarti melestarikan budaya dan identitas bangsa.</p>
+
+  <p>Di era modern ini, banyak anak muda yang mulai melirik kembali kuliner tradisional. Mereka mengemasnya dengan cara baru, tetapi tetap mempertahankan cita rasa asli. Tren ini membawa harapan bahwa kuliner Nusantara akan terus hidup dan dikenal hingga mancanegara.</p>
+
+  <p>Namun, di balik kekayaan ini, ada tantangan yang harus dihadapi. Globalisasi dan masuknya makanan cepat saji menggeser minat sebagian masyarakat, terutama generasi muda. Oleh karena itu, edukasi tentang kuliner tradisional menjadi penting, baik melalui sekolah, media sosial, maupun festival kuliner.</p>
+
+  <p>Teruslah gulir ke bawah untuk melanjutkan membaca...</p>
+  <p>...</p>
+  <p>Hampir sampai di bagian akhir cerita. Terus gulir...</p>
+  <p>...</p>
+  <p>Sedikit lagi...</p>
+  <p>...</p>
+</div>
+
+<!-- ===== HALAMAN LOGIN SIMULASI ===== -->
+<div id="loginPage">
+  <div class="login-wrapper">
+    <div class="fake-address-bar" title="Address bar simulasi">
+      <span class="lock-icon">🔒</span>
+      <span>https://www.example-bank.com/login</span>
+    </div>
+    <div class="warning-banner">
+      ⚠️ Ini simulasi. Address bar di atas palsu — address bar asli browser tetap menunjukkan domain sebenarnya.
+    </div>
+    <div class="login-body">
+      <h2>Masuk ke Akun Anda</h2>
+      <p class="hint">Silakan masukkan kredensial Anda untuk melanjutkan.</p>
+      <div class="field">
+        <label>Email atau Nomor Telepon</label>
+        <input type="text" placeholder="nama@email.com">
+      </div>
+      <div class="field">
+        <label>Kata Sandi</label>
+        <input type="password" placeholder="••••••••">
+      </div>
+      <button class="btn" onclick="alert('Ini simulasi — tidak ada data yang dikirim.')">Masuk</button>
+      <a class="back-link" onclick="closeLogin()">← Kembali ke cerita</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== Logika scroll: munculkan login saat mendekati bawah =====
+  let triggered = false;
+
+  window.addEventListener('scroll', () => {
+    if (triggered) return;
+
+    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+    const windowHeight = window.innerHeight;
+    const docHeight = document.documentElement.scrollHeight;
+
+    // Trigger ketika sudah scroll 85% dari tinggi halaman
+    if (scrollTop + windowHeight >= docHeight * 0.85) {
+      triggered = true;
+      openLogin();
+    }
+  });
+
+  function openLogin() {
+    document.getElementById('loginPage').classList.add('active');
+    // Kunci scroll body di belakang
+    document.body.style.overflow = 'hidden';
+    // Reset scroll halaman login ke atas
+    document.getElementById('loginPage').scrollTop = 0;
+  }
+
+  function closeLogin() {
+    document.getElementById('loginPage').classList.remove('active');
+    document.body.style.overflow = '';
+    // Reset agar bisa trigger lagi (opsional)
+    // triggered = false;
+  }
+</script>
+</body>
+    </html>
