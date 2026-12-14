@@ -2,10 +2,34 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Open In New Window</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoC</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(255, 255, 255);
+  font-family: Arial, sans-serif;
+}
+.tombol {
+  display: inline-block;
+  padding: 14px 24px;
+  background: rgb(24, 119, 242);
+  color: rgb(255, 255, 255);
+  text-decoration: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+  user-select: none;
+}
+</style>
 </head>
 <body>
-<a href="https://google.com">Long Press -> Open in New Window</a>
+<a class="tombol" href="https://google.com">Hold This Button - Open In New Window</a>
 
 <script>
 document.oncontextmenu = function () {
