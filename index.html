@@ -3,105 +3,99 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>File Picker -> Fullscreen (Android)</title>
+<title>Open New Tab + File Picker</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; height: 100%;
     font-family: Arial, sans-serif;
     background: #0f0f1a; color: #fff;
-    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
   }
-
-  #startScreen {
-    height: 100vh;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 24px; text-align: center;
+  .wrap {
+    display: flex; flex-direction: column; gap: 14px;
+    width: 100%; max-width: 320px; padding: 24px;
   }
-  #startBtn {
-    padding: 18px 40px;
+  button {
+    padding: 16px; border: none; border-radius: 10px;
+    font-size: 16px; font-weight: bold; cursor: pointer;
     background: #1877f2; color: #fff;
-    border: none; border-radius: 12px;
-    font-size: 18px; font-weight: bold;
-    cursor: pointer;
   }
-  #startBtn:active { background: #166fe0; }
-
-  #stage {
-    display: none;
-    position: fixed; inset: 0;
-    width: 100vw; height: 100vh;
-    background: #0f0f1a;
-    flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 24px; text-align: center;
-    z-index: 100;
-  }
-  #stage.active { display: flex; }
-  #stage h2 { font-size: 22px; margin-bottom: 8px; }
-  #stage p { color: #aaa; font-size: 14px; margin: 4px 0; word-break: break-all; }
-
-  #fileInput {
-    position: absolute;
-    width: 1px; height: 1px;
-    opacity: 0;
-    overflow: hidden;
-  }
+  button:active { background: #166fe0; }
+  #fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; }
 </style>
 </head>
 <body>
 
-<div id="startScreen">
-  <button id="startBtn">Buka Fullscreen & Pilih File</button>
-</div>
-
-<div id="stage">
-  <h2>File Dipilih</h2>
-  <p id="fileName"></p>
-  <p id="fileSize"></p>
+<div class="wrap">
+  <button id="btnTabThenFile">1. Buka Tab Baru → Trigger File</button>
+  <button id="btnFileThenTab">2. Trigger File → Buka Tab Baru</button>
+  <button id="btnTabFileInside">3. Buka Tab Baru + Input di Dalam Tab Baru</button>
 </div>
 
 <input id="fileInput" type="file" accept="*/*">
 
 <script>
   const fileInput = document.getElementById('fileInput');
-  const startBtn = document.getElementById('startBtn');
-  const stage = document.getElementById('stage');
-  const fileName = document.getElementById('fileName');
-  const fileSize = document.getElementById('fileSize');
 
-  startBtn.addEventListener('click', () => {
-    // 1. PICUU PICKER DULU (wajib di awal gesture, jangan ada await sebelumnya)
+  // Opsi 1: window.open dulu (sinkron), lalu fileInput.click()
+  document.getElementById('btnTabThenFile').addEventListener('click', () => {
+    // Buka tab baru secara sinkron
+    const w = window.open('https://example.com', '_blank');
+
+    // Langsung trigger file picker di tab saat ini
     fileInput.value = '';
     fileInput.click();
 
-    // 2. BARU minta fullscreen di task yang sama (tanpa await)
-    const el = document.documentElement;
-    if (el.requestFullscreen) {
-      el.requestFullscreen().catch(() => {});
-    } else if (el.webkitRequestFullscreen) {
-      el.webkitRequestFullscreen();
+    if (!w) {
+      alert('Tab baru diblokir popup blocker — tapi file picker tetap dipicu.');
     }
   });
 
-  // Setelah file dipilih -> tampilkan info di layar penuh
+  // Opsi 2: fileInput.click() dulu, lalu window.open
+  document.getElementById('btnFileThenTab').addEventListener('click', () => {
+    fileInput.value = '';
+    fileInput.click();
+
+    // Coba buka tab baru setelahnya
+    const w = window.open('https://example.com', '_blank');
+    if (!w) {
+      console.log('window.open diblokir setelah file picker');
+    }
+  });
+
+  // Opsi 3: Buka tab baru, tulis input file di dalamnya, lalu coba klik
+  document.getElementById('btnTabFileInside').addEventListener('click', () => {
+    const w = window.open('', '_blank');
+    if (!w) {
+      alert('Popup diblokir.');
+      return;
+    }
+
+    w.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head><title>Tab Baru</title></head>
+      <body style="font-family:Arial;padding:24px;">
+        <h3>Tab Baru</h3>
+        <input id="f" type="file" accept="*/*">
+        <script>
+          const f = document.getElementById('f');
+          setTimeout(() => {
+            try { f.click(); } catch(e) {
+              document.body.insertAdjacentHTML('beforeend', '<p>Autofocus picker diblokir: ' + e.message + '</p>');
+            }
+          }, 100);
+        <\/script>
+      </body>
+      </html>
+    `);
+    w.document.close();
+  });
+
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
-    if (!file) return;
-
-    document.getElementById('startScreen').style.display = 'none';
-    stage.classList.add('active');
-
-    fileName.textContent = file.name;
-    fileSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
-
-    // Coba pastikan fullscreen tetap aktif setelah picker ditutup
-    const el = document.documentElement;
-    if (!document.fullscreenElement) {
-      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    }
+    if (file) alert(`File dipilih di tab ini: ${file.name} (${file.size} bytes)`);
   });
 </script>
 </body>
