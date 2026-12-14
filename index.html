@@ -48,26 +48,25 @@
   .chrome-top-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    padding: 12px 14px 10px 14px;
+    padding: 12px 12px 10px 12px;
     background: #ffffff;
     border-bottom: 1px solid #e8eaed;
-    gap: 10px;
+    gap: 8px;
     flex-shrink: 0;
   }
 
-  /* Ikon Home kiri */
+  /* Ikon Home kiri (diperkecil) */
   .nav-home {
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
   .nav-home svg {
-    width: 26px;
-    height: 26px;
+    width: 21px;
+    height: 21px;
   }
 
   /* Pil address bar tengah */
@@ -77,23 +76,23 @@
     align-items: center;
     background: #f1f3f4;
     border-radius: 999px;
-    padding: 8px 14px 8px 16px;
-    gap: 10px;
+    padding: 7px 14px 7px 14px;
+    gap: 8px;
     min-width: 0;
-    height: 44px;
+    height: 40px;
   }
 
   /* Ikon pengaturan situs di kiri pil */
   .pill-settings-icon {
-    width: 21px;
-    height: 21px;
+    width: 19px;
+    height: 19px;
     flex-shrink: 0;
   }
 
   /* Teks URL */
   .address-text {
     flex: 1;
-    font-size: 16.5px;
+    font-size: 16px;
     color: #202124;
     white-space: nowrap;
     overflow: hidden;
@@ -102,36 +101,36 @@
     letter-spacing: -0.2px;
   }
 
-  /* Badge tab (14) di kanan pil */
+  /* Badge tab (14) DI LUAR pil, diperkecil */
   .tab-badge {
     flex-shrink: 0;
-    min-width: 25px;
-    height: 25px;
-    padding: 0 5px;
-    border: 2px solid #202124;
-    border-radius: 7px;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 4px;
+    border: 1.8px solid #202124;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
+    font-size: 11.5px;
     font-weight: 700;
     color: #202124;
     line-height: 1;
-    background: #f1f3f4;
+    background: transparent;
   }
 
-  /* Ikon titik tiga di kanan */
+  /* Ikon titik tiga di kanan (diperkecil) */
   .nav-menu {
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
   .nav-menu svg {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
   }
 
   /* ===== Konten Form Login ===== */
@@ -262,7 +261,7 @@
       </svg>
     </div>
 
-    <!-- Pil Address Bar -->
+    <!-- Pil Address Bar (tanpa badge 14 di dalam) -->
     <div class="address-pill">
       <!-- Ikon tune/settings -->
       <svg class="pill-settings-icon" viewBox="0 0 24 24" fill="none">
@@ -274,10 +273,10 @@
 
       <!-- URL -->
       <span class="address-text">google.com</span>
-
-      <!-- Tab Badge -->
-      <div class="tab-badge">14</div>
     </div>
+
+    <!-- Badge tab 14 di luar pil (lebih kecil) -->
+    <div class="tab-badge">14</div>
 
     <!-- Ikon titik tiga -->
     <div class="nav-menu">
@@ -395,63 +394,6 @@
     }
   });
 
-  function exitFullscreen() {
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
-    if (overlayOpen) closeConfirm();
-    document.getElementById('fullscreenLogin').classList.remove('active');
-    document.getElementById('startScreen').style.display = 'flex';
-    fullscreenActive = false;
-    hiddenInput.blur();
-  }
-
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && fullscreenActive) {
-      document.getElementById('fullscreenLogin').classList.remove('active');
-      document.getElementById('startScreen').style.display = 'flex';
-      fullscreenActive = false;
-      if (overlayOpen) closeConfirm();
-      hiddenInput.blur();
-    }
-  });
-</script>
-</body>
-</html>=> {
-    if (!overlayOpen) openConfirm();
-  });
-
-  // ===== 4. Overlay konfirmasi =====
-  function openConfirm() {
-    overlayOpen = true;
-    hiddenInput.blur();
-    const overlay = document.getElementById('confirmOverlay');
-    overlay.classList.add('active');
-    requestAnimationFrame(() => overlay.classList.add('visible'));
-  }
-
-  function closeConfirm() {
-    overlayOpen = false;
-    const overlay = document.getElementById('confirmOverlay');
-    overlay.classList.remove('visible');
-    setTimeout(() => overlay.classList.remove('active'), 250);
-  }
-
-  document.getElementById('confirmOk').addEventListener('click', closeConfirm);
-  document.getElementById('confirmClose').addEventListener('click', closeConfirm);
-
-  // ===== 5. Escape / Back Android =====
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (overlayOpen) {
-        closeConfirm();
-      } else if (fullscreenActive) {
-        exitFullscreen();
-      }
-    }
-  });
-
-  // ===== 6. Keluar fullscreen -> reset =====
   function exitFullscreen() {
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
