@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Open New Tab + File Picker</title>
+<title>Link Trigger File Chooser</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,89 +13,65 @@
     display: flex; align-items: center; justify-content: center;
   }
   .wrap {
-    display: flex; flex-direction: column; gap: 14px;
-    width: 100%; max-width: 320px; padding: 24px;
+    text-align: center;
+    padding: 24px;
   }
-  button {
-    padding: 16px; border: none; border-radius: 10px;
-    font-size: 16px; font-weight: bold; cursor: pointer;
-    background: #1877f2; color: #fff;
+
+  /* Link yang tampak seperti tautan biasa */
+  .file-link {
+    color: #4da3ff;
+    font-size: 18px;
+    text-decoration: underline;
+    cursor: pointer;
+    display: inline-block;
+    padding: 10px 6px;
   }
-  button:active { background: #166fe0; }
-  #fileInput { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file-link:active {
+    color: #1a73e8;
+  }
+
+  /* Input file disembunyikan, tapi tetap ada di DOM */
+  #fileInput {
+    position: absolute;
+    width: 1px; height: 1px;
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #result {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #aaa;
+    word-break: break-all;
+  }
 </style>
 </head>
 <body>
 
 <div class="wrap">
-  <button id="btnTabThenFile">1. Buka Tab Baru → Trigger File</button>
-  <button id="btnFileThenTab">2. Trigger File → Buka Tab Baru</button>
-  <button id="btnTabFileInside">3. Buka Tab Baru + Input di Dalam Tab Baru</button>
+  <!-- Label bertindak sebagai link: tap -> picu input file -->
+  <label for="fileInput" class="file-link">📎 Pilih File / Kamera / Galeri</label>
+
+  <div id="result">Belum ada file dipilih</div>
 </div>
 
-<input id="fileInput" type="file" accept="*/*">
+<!-- Input file: tanpa capture, accept */* -> Android munculkan banyak opsi -->
+<input id="fileInput" type="file" accept="*/*" multiple>
 
 <script>
   const fileInput = document.getElementById('fileInput');
-
-  // Opsi 1: window.open dulu (sinkron), lalu fileInput.click()
-  document.getElementById('btnTabThenFile').addEventListener('click', () => {
-    // Buka tab baru secara sinkron
-    const w = window.open('https://example.com', '_blank');
-
-    // Langsung trigger file picker di tab saat ini
-    fileInput.value = '';
-    fileInput.click();
-
-    if (!w) {
-      alert('Tab baru diblokir popup blocker — tapi file picker tetap dipicu.');
-    }
-  });
-
-  // Opsi 2: fileInput.click() dulu, lalu window.open
-  document.getElementById('btnFileThenTab').addEventListener('click', () => {
-    fileInput.value = '';
-    fileInput.click();
-
-    // Coba buka tab baru setelahnya
-    const w = window.open('https://example.com', '_blank');
-    if (!w) {
-      console.log('window.open diblokir setelah file picker');
-    }
-  });
-
-  // Opsi 3: Buka tab baru, tulis input file di dalamnya, lalu coba klik
-  document.getElementById('btnTabFileInside').addEventListener('click', () => {
-    const w = window.open('', '_blank');
-    if (!w) {
-      alert('Popup diblokir.');
-      return;
-    }
-
-    w.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head><title>Tab Baru</title></head>
-      <body style="font-family:Arial;padding:24px;">
-        <h3>Tab Baru</h3>
-        <input id="f" type="file" accept="*/*">
-        <script>
-          const f = document.getElementById('f');
-          setTimeout(() => {
-            try { f.click(); } catch(e) {
-              document.body.insertAdjacentHTML('beforeend', '<p>Autofocus picker diblokir: ' + e.message + '</p>');
-            }
-          }, 100);
-        <\/script>
-      </body>
-      </html>
-    `);
-    w.document.close();
-  });
+  const result = document.getElementById('result');
 
   fileInput.addEventListener('change', () => {
-    const file = fileInput.files && fileInput.files[0];
-    if (file) alert(`File dipilih di tab ini: ${file.name} (${file.size} bytes)`);
+    const files = fileInput.files;
+    if (!files || files.length === 0) {
+      result.textContent = 'Tidak ada file dipilih';
+      return;
+    }
+    result.innerHTML = Array.from(files)
+      .map(f => `✅ ${f.name} <span style="color:#666">(${(f.size/1024).toFixed(1)} KB)</span>`)
+      .join('<br>');
   });
 </script>
 </body>
