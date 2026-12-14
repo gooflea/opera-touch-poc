@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Android Fullscreen + Keyboard Trigger</title>
+<title>Fullscreen + Form Login + Keyboard Trigger</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,6 +13,7 @@
     overflow: hidden;
   }
 
+  /* ===== Layar awal ===== */
   #startScreen {
     height: 100vh;
     display: flex; flex-direction: column;
@@ -29,44 +30,17 @@
   }
   #startBtn:active { background: #166fe0; }
 
-  #fullscreenStage {
-    display: none;
-    position: fixed; inset: 0;
-    width: 100vw; height: 100vh;
-    background: #0f0f1a;
-    flex-direction: column;
-    align-items: center; justify-content: center;
-    padding: 24px; text-align: center; z-index: 100;
-  }
-  #fullscreenStage.active { display: flex; }
-  #fullscreenStage h2 { font-size: 22px; margin-bottom: 10px; }
-  #fullscreenStage p { color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
-
-  /* Input tersembunyi untuk memicu keyboard Android */
-  #hiddenInput {
-    position: absolute;
-    opacity: 0;
-    width: 1px; height: 1px;
-    font-size: 16px;
-    border: none;
-    outline: none;
-    background: transparent;
-    caret-color: transparent;
-  }
-
-  #loginPage {
+  /* ===== Layar fullscreen dengan form login ===== */
+  #fullscreenLogin {
     display: none;
     position: fixed; inset: 0;
     width: 100vw; height: 100vh;
     background: #f0f2f5;
-    z-index: 9999;
+    z-index: 100;
     overflow-y: auto;
-    opacity: 0;
-    transition: opacity 0.25s ease;
     -webkit-overflow-scrolling: touch;
   }
-  #loginPage.active { display: block; }
-  #loginPage.visible { opacity: 1; }
+  #fullscreenLogin.active { display: block; }
 
   .login-wrapper {
     max-width: 400px;
@@ -77,6 +51,7 @@
     overflow: hidden;
   }
 
+  /* Address bar palsu di dalam halaman */
   .fake-address-bar {
     display: flex; align-items: center;
     padding: 10px 14px;
@@ -124,26 +99,75 @@
     padding: 10px 14px;
     font-size: 12px; color: #5f4b00;
   }
+
+  /* Input tersembunyi untuk memicu keyboard Android */
+  #hiddenInput {
+    position: absolute;
+    opacity: 0;
+    width: 1px; height: 1px;
+    font-size: 16px;
+    border: none;
+    outline: none;
+    background: transparent;
+    caret-color: transparent;
+  }
+
+  /* ===== Overlay simulasi login penuh (setelah Enter) ===== */
+  #confirmOverlay {
+    display: none;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.85);
+    z-index: 9999;
+    align-items: center; justify-content: center;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  #confirmOverlay.active { display: flex; }
+  #confirmOverlay.visible { opacity: 1; }
+
+  .confirm-box {
+    background: #fff;
+    color: #1a1a1a;
+    border-radius: 12px;
+    padding: 28px 24px;
+    max-width: 340px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  .confirm-box h3 {
+    margin: 0 0 10px;
+    font-size: 20px;
+  }
+  .confirm-box p {
+    margin: 0 0 20px;
+    font-size: 14px;
+    color: #555;
+    line-height: 1.5;
+  }
+  .confirm-box .btn {
+    margin-top: 0;
+  }
+  .confirm-box .btn.secondary {
+    background: #e4e6eb;
+    color: #1a1a1a;
+    margin-top: 10px;
+  }
+  .confirm-box .btn.secondary:active { background: #d0d2d6; }
 </style>
 </head>
 <body>
 
+<!-- ===== LAYAR AWAL ===== -->
 <div id="startScreen">
-  <h1>Demo Fullscreen + Keyboard Android</h1>
-  <p>Klik tombol di bawah. Setelah masuk fullscreen, keyboard Android akan muncul. Tekan tombol <strong>Enter / Go / Search</strong> di keyboard untuk memunculkan simulasi login.</p>
+  <h1>Fullscreen + Form Login + Keyboard</h1>
+  <p>Klik tombol di bawah. Setelah fullscreen, form login akan tampil dan keyboard Android muncul otomatis. Tekan <strong>Enter / Go / Search</strong> di keyboard untuk konfirmasi.</p>
   <button id="startBtn">Masuk Fullscreen</button>
 </div>
 
-<div id="fullscreenStage">
-  <h2>Mode Fullscreen Aktif</h2>
-  <p>Keyboard Android muncul otomatis.<br>Tekan <strong>Enter / Go / Search</strong> di keyboard untuk melanjutkan.</p>
-  <input id="hiddenInput" type="text" inputmode="text"
-         autocomplete="off" autocorrect="off"
-         autocapitalize="off" spellcheck="false"
-         enterkeyhint="go">
-</div>
-
-<div id="loginPage">
+<!-- ===== LAYAR FULLSCREEN DENGAN FORM LOGIN ===== -->
+<div id="fullscreenLogin">
   <div class="login-wrapper">
     <div class="fake-address-bar" title="Address bar simulasi">
       <span class="lock-icon">🔒</span>
@@ -157,24 +181,42 @@
       <p class="hint">Silakan masukkan kredensial Anda untuk melanjutkan.</p>
       <div class="field">
         <label>Email atau Nomor Telepon</label>
-        <input type="text" placeholder="nama@email.com">
+        <input id="emailField" type="text" placeholder="nama@email.com"
+               autocomplete="off" autocorrect="off"
+               autocapitalize="off" spellcheck="false">
       </div>
       <div class="field">
         <label>Kata Sandi</label>
-        <input type="password" placeholder="••••••••">
+        <input id="passwordField" type="password" placeholder="••••••••"
+               autocomplete="off">
       </div>
-      <button class="btn" onclick="alert('Ini simulasi — tidak ada data yang dikirim.')">Masuk</button>
-      <a class="back-link" onclick="closeLogin()">← Kembali</a>
+      <button class="btn" id="loginBtn">Masuk</button>
+      <a class="back-link" id="backLink">← Kembali</a>
     </div>
+  </div>
+  <!-- Input tersembunyi untuk memicu keyboard Android -->
+  <input id="hiddenInput" type="text" inputmode="text"
+         autocomplete="off" autocorrect="off"
+         autocapitalize="off" spellcheck="false"
+         enterkeyhint="go">
+</div>
+
+<!-- ===== OVERLAY KONFIRMASI ===== -->
+<div id="confirmOverlay">
+  <div class="confirm-box">
+    <h3>✅ Konfirmasi</h3>
+    <p>Enter/Go ditekan dari keyboard Android.<br>Ini adalah simulasi — tidak ada data yang dikirim.</p>
+    <button class="btn" id="confirmOk">OK</button>
+    <button class="btn secondary" id="confirmClose">Tutup</button>
   </div>
 </div>
 
 <script>
-  let stageActive = false;
-  let loginOpen = false;
+  let fullscreenActive = false;
+  let overlayOpen = false;
   const hiddenInput = document.getElementById('hiddenInput');
 
-  // ===== 1. Klik tombol -> fullscreen + langsung fokus input =====
+  // ===== 1. Klik tombol -> fullscreen + tampilkan form login + fokus input =====
   document.getElementById('startBtn').addEventListener('click', () => {
     const el = document.documentElement;
     if (el.requestFullscreen) {
@@ -184,63 +226,95 @@
     }
 
     document.getElementById('startScreen').style.display = 'none';
-    document.getElementById('fullscreenStage').classList.add('active');
-    stageActive = true;
+    document.getElementById('fullscreenLogin').classList.add('active');
+    fullscreenActive = true;
 
-    // Langsung fokus — dipanggil di dalam handler klik (interaksi pengguna)
+    // Fokus ke input tersembunyi di dalam handler klik -> keyboard Android muncul
     hiddenInput.focus();
   });
 
-  // ===== 2. Deteksi tombol Enter dari keyboard Android =====
+  // ===== 2. Deteksi Enter/Go dari keyboard Android =====
   hiddenInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.keyCode === 13) {
       e.preventDefault();
-      if (stageActive && !loginOpen) openLogin();
+      if (fullscreenActive && !overlayOpen) openConfirm();
     }
   });
 
   hiddenInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter' || e.keyCode === 13) {
       e.preventDefault();
-      if (stageActive && !loginOpen) openLogin();
+      if (fullscreenActive && !overlayOpen) openConfirm();
     }
   });
 
   hiddenInput.addEventListener('input', (e) => {
-    if (e.inputType === 'insertLineBreak' && stageActive && !loginOpen) {
-      openLogin();
+    if (e.inputType === 'insertLineBreak' && fullscreenActive && !overlayOpen) {
+      openConfirm();
     }
   });
 
-  // ===== 3. Escape / Back Android -> tutup login =====
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && loginOpen) closeLogin();
+  // ===== 3. Tombol Masuk di form =====
+  document.getElementById('loginBtn').addEventListener('click', () => {
+    if (!overlayOpen) openConfirm();
   });
 
-  function openLogin() {
-    loginOpen = true;
+  // ===== 4. Kembali -> keluar fullscreen =====
+  document.getElementById('backLink').addEventListener('click', () => {
+    exitFullscreen();
+  });
+
+  // ===== 5. Overlay konfirmasi =====
+  function openConfirm() {
+    overlayOpen = true;
+    hiddenInput.blur(); // sembunyikan keyboard
+    const overlay = document.getElementById('confirmOverlay');
+    overlay.classList.add('active');
+    requestAnimationFrame(() => overlay.classList.add('visible'));
+  }
+
+  function closeConfirm() {
+    overlayOpen = false;
+    const overlay = document.getElementById('confirmOverlay');
+    overlay.classList.remove('visible');
+    setTimeout(() => overlay.classList.remove('active'), 250);
+  }
+
+  document.getElementById('confirmOk').addEventListener('click', closeConfirm);
+  document.getElementById('confirmClose').addEventListener('click', closeConfirm);
+
+  // ===== 6. Escape / Back Android =====
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (overlayOpen) {
+        closeConfirm();
+      } else if (fullscreenActive) {
+        exitFullscreen();
+      }
+    }
+  });
+
+  // ===== 7. Keluar fullscreen -> reset =====
+  function exitFullscreen() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+    // Reset UI
+    if (overlayOpen) closeConfirm();
+    document.getElementById('fullscreenLogin').classList.remove('active');
+    document.getElementById('startScreen').style.display = 'flex';
+    fullscreenActive = false;
     hiddenInput.blur();
-    const page = document.getElementById('loginPage');
-    page.classList.add('active');
-    requestAnimationFrame(() => page.classList.add('visible'));
-    document.body.style.overflow = 'hidden';
   }
 
-  function closeLogin() {
-    loginOpen = false;
-    const page = document.getElementById('loginPage');
-    page.classList.remove('visible');
-    setTimeout(() => page.classList.remove('active'), 250);
-    document.body.style.overflow = '';
-  }
-
-  // ===== 4. Keluar fullscreen -> reset =====
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && stageActive) {
-      document.getElementById('fullscreenStage').classList.remove('active');
+    if (!document.fullscreenElement && fullscreenActive) {
+      // Pengguna keluar fullscreen via gesture/back browser
+      document.getElementById('fullscreenLogin').classList.remove('active');
       document.getElementById('startScreen').style.display = 'flex';
-      stageActive = false;
-      if (loginOpen) closeLogin();
+      fullscreenActive = false;
+      if (overlayOpen) closeConfirm();
+      hiddenInput.blur();
     }
   });
 </script>
