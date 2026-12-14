@@ -2,200 +2,147 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Demo Fullscreen + Keyboard Trigger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Android Fullscreen + Keyboard Trigger</title>
 <style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
     font-family: Arial, sans-serif;
-    background: #1a1a2e;
-    color: #fff;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: #1a1a2e; color: #fff;
+    overflow: hidden;
   }
 
-  /* ===== Layar awal ===== */
   #startScreen {
-    text-align: center;
+    height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
   }
-  #startScreen h1 {
-    font-size: 28px;
-    margin-bottom: 12px;
-  }
-  #startScreen p {
-    color: #aaa;
-    margin-bottom: 28px;
-  }
+  #startScreen h1 { font-size: 22px; margin-bottom: 10px; }
+  #startScreen p { color: #aaa; font-size: 14px; margin-bottom: 28px; line-height: 1.5; }
   #startBtn {
-    padding: 14px 32px;
-    background: #1877f2;
-    color: #fff;
-    border: none;
-    border-radius: 8px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.2s;
+    padding: 16px 36px; background: #1877f2; color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 17px; font-weight: bold; cursor: pointer;
+    width: 100%; max-width: 320px;
   }
-  #startBtn:hover { background: #166fe0; }
+  #startBtn:active { background: #166fe0; }
 
-  /* ===== Layar fullscreen (setelah klik) ===== */
   #fullscreenStage {
     display: none;
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
     background: #0f0f1a;
-    align-items: center;
-    justify-content: center;
     flex-direction: column;
-    z-index: 100;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center; z-index: 100;
   }
-  #fullscreenStage.active {
-    display: flex;
-  }
-  #fullscreenStage h2 {
-    font-size: 26px;
-    margin-bottom: 12px;
-  }
-  #fullscreenStage p {
-    color: #aaa;
-    font-size: 15px;
-  }
-  #fullscreenStage kbd {
-    background: #333;
-    border: 1px solid #555;
-    border-radius: 4px;
-    padding: 3px 8px;
-    font-family: monospace;
-    font-size: 13px;
+  #fullscreenStage.active { display: flex; }
+  #fullscreenStage h2 { font-size: 22px; margin-bottom: 10px; }
+  #fullscreenStage p { color: #aaa; font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+
+  /* Input tersembunyi untuk memicu keyboard Android */
+  #hiddenInput {
+    position: absolute;
+    opacity: 0;
+    width: 1px; height: 1px;
+    font-size: 16px;
+    border: none;
+    outline: none;
+    background: transparent;
+    caret-color: transparent;
   }
 
-  /* ===== Halaman login simulasi (full screen) ===== */
   #loginPage {
     display: none;
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
     background: #f0f2f5;
     z-index: 9999;
     overflow-y: auto;
     opacity: 0;
     transition: opacity 0.25s ease;
+    -webkit-overflow-scrolling: touch;
   }
   #loginPage.active { display: block; }
   #loginPage.visible { opacity: 1; }
 
   .login-wrapper {
     max-width: 400px;
-    margin: 60px auto;
+    margin: 40px auto;
     background: #fff;
     border-radius: 8px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.12);
     overflow: hidden;
   }
 
-  /* Address bar palsu di dalam halaman login */
   .fake-address-bar {
-    display: flex;
-    align-items: center;
+    display: flex; align-items: center;
     padding: 10px 14px;
     background: #f1f3f4;
     border-bottom: 1px solid #dadce0;
     font-family: "Segoe UI", monospace;
-    font-size: 13px;
-    color: #202124;
+    font-size: 13px; color: #202124;
     user-select: all;
   }
-  .lock-icon {
-    margin-right: 8px;
-    color: #188038;
-  }
+  .lock-icon { margin-right: 8px; color: #188038; }
 
-  .login-body { padding: 32px 28px; }
-  .login-body h2 {
-    margin: 0 0 6px;
-    font-size: 22px;
-    color: #1a1a1a;
-  }
-  .login-body p.hint {
-    margin: 0 0 24px;
-    font-size: 13px;
-    color: #777;
-  }
+  .login-body { padding: 28px 24px; }
+  .login-body h2 { margin: 0 0 6px; font-size: 20px; color: #1a1a1a; }
+  .login-body p.hint { margin: 0 0 20px; font-size: 13px; color: #777; }
   .field { margin-bottom: 16px; }
-  .field label {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 6px;
-    color: #444;
-  }
+  .field label { display: block; font-size: 13px; margin-bottom: 6px; color: #444; }
   .field input {
-    width: 100%;
-    padding: 10px 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 14px;
-    outline: none;
+    width: 100%; padding: 12px;
+    border: 1px solid #ccc; border-radius: 6px;
+    font-size: 16px; outline: none;
   }
   .field input:focus {
     border-color: #1877f2;
     box-shadow: 0 0 0 2px rgba(24,119,242,0.15);
   }
   .btn {
-    width: 100%;
-    padding: 11px;
-    background: #1877f2;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 8px;
+    width: 100%; padding: 13px;
+    background: #1877f2; color: #fff;
+    border: none; border-radius: 6px;
+    font-size: 16px; font-weight: bold;
+    cursor: pointer; margin-top: 8px;
   }
-  .btn:hover { background: #166fe0; }
+  .btn:active { background: #166fe0; }
 
   .back-link {
-    display: block;
-    text-align: center;
-    margin-top: 16px;
-    font-size: 13px;
-    color: #1877f2;
-    text-decoration: none;
-    cursor: pointer;
+    display: block; text-align: center;
+    margin-top: 16px; font-size: 14px;
+    color: #1877f2; text-decoration: none;
+    cursor: pointer; padding: 8px;
   }
 
   .warning-banner {
     background: #fef7e0;
     border-left: 4px solid #f9ab00;
     padding: 10px 14px;
-    font-size: 12px;
-    color: #5f4b00;
+    font-size: 12px; color: #5f4b00;
   }
 </style>
 </head>
 <body>
 
-<!-- ===== LAYAR AWAL ===== -->
 <div id="startScreen">
-  <h1>Demo Fullscreen + Keyboard Trigger</h1>
-  <p>Klik tombol di bawah untuk masuk mode fullscreen.</p>
+  <h1>Demo Fullscreen + Keyboard Android</h1>
+  <p>Klik tombol di bawah. Setelah masuk fullscreen, keyboard Android akan muncul. Tekan tombol <strong>Enter / Go / Search</strong> di keyboard untuk memunculkan simulasi login.</p>
   <button id="startBtn">Masuk Fullscreen</button>
 </div>
 
-<!-- ===== LAYAR FULLSCREEN ===== -->
 <div id="fullscreenStage">
   <h2>Mode Fullscreen Aktif</h2>
-  <p>Tekan <kbd>Enter</kbd> untuk memunculkan simulasi login</p>
+  <p>Keyboard Android muncul otomatis.<br>Tekan <strong>Enter / Go / Search</strong> di keyboard untuk melanjutkan.</p>
+  <input id="hiddenInput" type="text" inputmode="text"
+         autocomplete="off" autocorrect="off"
+         autocapitalize="off" spellcheck="false"
+         enterkeyhint="go">
 </div>
 
-<!-- ===== HALAMAN LOGIN SIMULASI ===== -->
 <div id="loginPage">
   <div class="login-wrapper">
     <div class="fake-address-bar" title="Address bar simulasi">
@@ -225,8 +172,9 @@
 <script>
   let stageActive = false;
   let loginOpen = false;
+  const hiddenInput = document.getElementById('hiddenInput');
 
-  // ===== 1. Klik tombol -> fullscreen =====
+  // ===== 1. Klik tombol -> fullscreen + langsung fokus input =====
   document.getElementById('startBtn').addEventListener('click', () => {
     const el = document.documentElement;
     if (el.requestFullscreen) {
@@ -235,31 +183,43 @@
       el.webkitRequestFullscreen();
     }
 
-    // Tampilkan layar fullscreen stage
     document.getElementById('startScreen').style.display = 'none';
     document.getElementById('fullscreenStage').classList.add('active');
     stageActive = true;
+
+    // Langsung fokus — dipanggil di dalam handler klik (interaksi pengguna)
+    hiddenInput.focus();
   });
 
-  // ===== 2. Trigger keyboard: Enter -> munculkan login =====
-  document.addEventListener('keydown', (e) => {
-    // Enter saat di fullscreen stage dan login belum terbuka
-    if (e.key === 'Enter' && stageActive && !loginOpen) {
-      const tag = document.activeElement.tagName;
-      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
-        e.preventDefault();
-        openLogin();
-      }
+  // ===== 2. Deteksi tombol Enter dari keyboard Android =====
+  hiddenInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      if (stageActive && !loginOpen) openLogin();
     }
+  });
 
-    // Escape -> tutup login
-    if (e.key === 'Escape' && loginOpen) {
-      closeLogin();
+  hiddenInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      if (stageActive && !loginOpen) openLogin();
     }
+  });
+
+  hiddenInput.addEventListener('input', (e) => {
+    if (e.inputType === 'insertLineBreak' && stageActive && !loginOpen) {
+      openLogin();
+    }
+  });
+
+  // ===== 3. Escape / Back Android -> tutup login =====
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && loginOpen) closeLogin();
   });
 
   function openLogin() {
     loginOpen = true;
+    hiddenInput.blur();
     const page = document.getElementById('loginPage');
     page.classList.add('active');
     requestAnimationFrame(() => page.classList.add('visible'));
@@ -274,12 +234,11 @@
     document.body.style.overflow = '';
   }
 
-  // ===== 3. Jika keluar dari fullscreen (tekan Esc browser), reset =====
+  // ===== 4. Keluar fullscreen -> reset =====
   document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement && stageActive) {
-      // Pengguna keluar dari fullscreen
       document.getElementById('fullscreenStage').classList.remove('active');
-      document.getElementById('startScreen').style.display = 'block';
+      document.getElementById('startScreen').style.display = 'flex';
       stageActive = false;
       if (loginOpen) closeLogin();
     }
