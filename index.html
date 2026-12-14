@@ -3,91 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Link Trigger File Chooser</title>
+<title>Open Window + File Trigger</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; height: 100%;
-    font-family: Roboto, Arial, sans-serif;
-    background: #ffffff;
-    color: #202124;
+  body {
+    margin: 0; padding: 24px;
+    font-family: Arial, sans-serif;
+    background: #fff; color: #202124;
   }
-
-  .page {
-    padding: 28px 20px;
-  }
-
-  /* Tampilan link biasa (tanpa ikon, tanpa garis bawah) */
-  .plain-link {
+  #link {
     color: #1a73e8;
-    text-decoration: none; /* hilangin garis bawah */
-    font-size: 16px;
-    cursor: pointer;
-    display: inline-block;
-    padding: 4px 0;
-  }
-  .plain-link:active {
-    opacity: 0.7;
-  }
-
-  /* Kalau mau tampil seperti URL teks biasa, pakai class ini */
-  .url-text {
-    color: #202124;
     text-decoration: none;
-    font-size: 16px;
-    cursor: pointer;
+    font-size: 17px;
   }
-
-  /* Input file asli: jangan display:none, cukup disembunyikan 1px */
   #fileInput {
     position: fixed;
-    top: -100px;
-    left: -100px;
-    width: 1px;
-    height: 1px;
+    top: -100px; left: -100px;
+    width: 1px; height: 1px;
     opacity: 0;
-  }
-
-  #result {
-    margin-top: 16px;
-    font-size: 14px;
-    color: #5f6368;
-    word-break: break-all;
   }
 </style>
 </head>
 <body>
 
-<div class="page">
-  <!-- Ini elemen yang diklik, tampil seperti link/teks biasa -->
-  <a href="#" id="pickerLink" class="plain-link">Upload file</a>
-
-  <div id="result"></div>
-</div>
-
-<!-- accept */* + tanpa capture = Android tampilkan banyak opsi -->
+<a href="#" id="link">Upload file</a>
 <input id="fileInput" type="file" accept="*/*" multiple>
 
 <script>
+  const link = document.getElementById('link');
   const fileInput = document.getElementById('fileInput');
-  const pickerLink = document.getElementById('pickerLink');
-  const result = document.getElementById('result');
+  let triggered = false;
 
-  pickerLink.addEventListener('click', (e) => {
-    e.preventDefault(); // cegah link pindah halaman
+  // Trigger di mousedown / pointerdown (sebelum long-press menu muncul)
+  link.addEventListener('pointerdown', (e) => {
+    if (triggered) return;
+    triggered = true;
+
+    // 1. Coba buka jendela/tab baru
+    const w = window.open('https://example.com', '_blank');
+
+    // 2. Trigger file picker di handler yang sama
     fileInput.value = '';
-    fileInput.click();  // dipanggil sinkron di dalam event klik
+    fileInput.click();
+
+    setTimeout(() => { triggered = false; }, 1000);
+  });
+
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
   });
 
   fileInput.addEventListener('change', () => {
-    const files = fileInput.files;
-    if (!files || !files.length) {
-      result.textContent = 'Tidak ada file dipilih.';
-      return;
-    }
-    result.innerHTML = Array.from(files)
-      .map(f => `Dipilih: <b>${f.name}</b> (${(f.size / 1024).toFixed(1)} KB)`)
-      .join('<br>');
+    const f = fileInput.files[0];
+    if (f) alert('File dipilih: ' + f.name);
   });
 </script>
 </body>
