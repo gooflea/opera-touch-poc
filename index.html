@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Fullscreen -> Open File Picker Langsung</title>
+<title>File Picker -> Fullscreen</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -14,43 +14,80 @@
   }
   #startScreen {
     height: 100vh;
-    display: flex; align-items: center; justify-content: center;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    gap: 16px;
   }
   #startBtn {
     padding: 16px 36px; background: #1877f2; color: #fff;
     border: none; border-radius: 10px;
     font-size: 17px; font-weight: bold; cursor: pointer;
   }
+  #stage {
+    display: none;
+    position: fixed; inset: 0;
+    background: #0f0f1a;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    z-index: 100;
+  }
+  #stage.active { display: flex; }
+  #stage p { color: #aaa; font-size: 14px; margin-top: 12px; }
+
+  /* Input file asli, disembunyikan secara visual tapi tetap bisa diklik */
+  #fileInput {
+    position: absolute;
+    width: 1px; height: 1px;
+    opacity: 0;
+    overflow: hidden;
+  }
 </style>
 </head>
 <body>
 
 <div id="startScreen">
-  <button id="startBtn">Fullscreen + Buka Picker</button>
+  <button id="startBtn">Pilih File</button>
 </div>
 
+<div id="stage">
+  <h2 id="stageTitle">File dipilih</h2>
+  <p id="stageInfo"></p>
+  <button id="againBtn" style="margin-top:16px;padding:12px 24px;border-radius:8px;border:none;background:#1877f2;color:#fff;font-size:15px;">Pilih Lagi</button>
+</div>
+
+<!-- Input file tersembunyi (lebih andal di Android daripada showOpenFilePicker) -->
+<input id="fileInput" type="file" accept="*/*">
+
 <script>
-  document.getElementById('startBtn').addEventListener('click', async () => {
-    // 1. Fullscreen langsung
+  const fileInput = document.getElementById('fileInput');
+  const startBtn = document.getElementById('startBtn');
+  const stage = document.getElementById('stage');
+  const stageInfo = document.getElementById('stageInfo');
+
+  // Klik tombol -> buka file picker (input file .click() = aman di Android)
+  function pickFile() {
+    fileInput.value = ''; // reset agar file yang sama bisa dipilih lagi
+    fileInput.click();
+  }
+
+  startBtn.addEventListener('click', pickFile);
+  document.getElementById('againBtn').addEventListener('click', pickFile);
+
+  // Setelah file dipilih -> baru masuk fullscreen
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    stageInfo.textContent = `${file.name} (${file.size} bytes)`;
+    document.getElementById('startScreen').style.display = 'none';
+    stage.classList.add('active');
+
+    // Minta fullscreen setelah file dipilih
     const el = document.documentElement;
-    try {
-      if (el.requestFullscreen) await el.requestFullscreen();
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    } catch (e) {}
-
-    // 2. Langsung buka file picker (masih dalam user gesture yang sama)
-    if (typeof window.showOpenFilePicker !== 'function') {
-      alert('showOpenFilePicker() tidak didukung / bukan HTTPS.');
-      return;
-    }
-
-    try {
-      const [handle] = await window.showOpenFilePicker({ multiple: false });
-      const file = await handle.getFile();
-      alert(`File dipilih: ${file.name} (${file.size} bytes)`);
-    } catch (err) {
-      if (err.name !== 'AbortError') alert('Error: ' + err.message);
-    }
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   });
 </script>
 </body>
