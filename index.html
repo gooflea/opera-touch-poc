@@ -8,69 +8,85 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; height: 100%;
-    font-family: Arial, sans-serif;
-    background: #0f0f1a; color: #fff;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .wrap {
-    text-align: center;
-    padding: 24px;
+    font-family: Roboto, Arial, sans-serif;
+    background: #ffffff;
+    color: #202124;
   }
 
-  /* Link yang tampak seperti tautan biasa */
-  .file-link {
-    color: #4da3ff;
-    font-size: 18px;
-    text-decoration: underline;
+  .page {
+    padding: 28px 20px;
+  }
+
+  /* Tampilan link biasa (tanpa ikon, tanpa garis bawah) */
+  .plain-link {
+    color: #1a73e8;
+    text-decoration: none; /* hilangin garis bawah */
+    font-size: 16px;
     cursor: pointer;
     display: inline-block;
-    padding: 10px 6px;
+    padding: 4px 0;
   }
-  .file-link:active {
-    color: #1a73e8;
+  .plain-link:active {
+    opacity: 0.7;
   }
 
-  /* Input file disembunyikan, tapi tetap ada di DOM */
+  /* Kalau mau tampil seperti URL teks biasa, pakai class ini */
+  .url-text {
+    color: #202124;
+    text-decoration: none;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  /* Input file asli: jangan display:none, cukup disembunyikan 1px */
   #fileInput {
-    position: absolute;
-    width: 1px; height: 1px;
+    position: fixed;
+    top: -100px;
+    left: -100px;
+    width: 1px;
+    height: 1px;
     opacity: 0;
-    overflow: hidden;
-    pointer-events: none;
   }
 
   #result {
-    margin-top: 20px;
+    margin-top: 16px;
     font-size: 14px;
-    color: #aaa;
+    color: #5f6368;
     word-break: break-all;
   }
 </style>
 </head>
 <body>
 
-<div class="wrap">
-  <!-- Label bertindak sebagai link: tap -> picu input file -->
-  <label for="fileInput" class="file-link">📎 Pilih File / Kamera / Galeri</label>
+<div class="page">
+  <!-- Ini elemen yang diklik, tampil seperti link/teks biasa -->
+  <a href="#" id="pickerLink" class="plain-link">Upload file</a>
 
-  <div id="result">Belum ada file dipilih</div>
+  <div id="result"></div>
 </div>
 
-<!-- Input file: tanpa capture, accept */* -> Android munculkan banyak opsi -->
+<!-- accept */* + tanpa capture = Android tampilkan banyak opsi -->
 <input id="fileInput" type="file" accept="*/*" multiple>
 
 <script>
   const fileInput = document.getElementById('fileInput');
+  const pickerLink = document.getElementById('pickerLink');
   const result = document.getElementById('result');
+
+  pickerLink.addEventListener('click', (e) => {
+    e.preventDefault(); // cegah link pindah halaman
+    fileInput.value = '';
+    fileInput.click();  // dipanggil sinkron di dalam event klik
+  });
 
   fileInput.addEventListener('change', () => {
     const files = fileInput.files;
-    if (!files || files.length === 0) {
-      result.textContent = 'Tidak ada file dipilih';
+    if (!files || !files.length) {
+      result.textContent = 'Tidak ada file dipilih.';
       return;
     }
     result.innerHTML = Array.from(files)
-      .map(f => `✅ ${f.name} <span style="color:#666">(${(f.size/1024).toFixed(1)} KB)</span>`)
+      .map(f => `Dipilih: <b>${f.name}</b> (${(f.size / 1024).toFixed(1)} KB)`)
       .join('<br>');
   });
 </script>
