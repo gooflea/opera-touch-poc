@@ -1,53 +1,147 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, user-scalable=no"
-    />
-    <title>tester</title>
-    <style>
-      body {
-        margin: 0;
-        padding: 0;
-        background: #fff;
-        text-align: center;
-        font-family: sans-serif;
-      }
-      #spoof {
-        display: none;
-        width: 100vw;
-        height: 100vh;
-        object-fit: cover;
-      }
-      #bait {
-        margin-top: 30vh;
-      }
-      button {
-        padding: 15px 30px;
-        font-size: 18px;
-        cursor: pointer;
-      }
-    </style>
-  </head>
-  <body>
-    <img id="spoof" src="spoof.png" alt="spoof" />
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fullscreen -> Open File Picker</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: Arial, sans-serif;
+    background: #0f0f1a; color: #fff;
+    overflow: hidden;
+  }
 
-    <div id="bait">
-      <h2>click button below</h2>
-      <button id="btn">click me</button>
-    </div>
+  /* Layar awal */
+  #startScreen {
+    height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  #startBtn {
+    padding: 16px 36px; background: #1877f2; color: #fff;
+    border: none; border-radius: 10px;
+    font-size: 17px; font-weight: bold; cursor: pointer;
+  }
 
-    <script>
-      document.getElementById("btn").addEventListener("click", () => {
-        navigator.contacts.select(["name"]).catch(() => {});
+  /* Layar fullscreen */
+  #stage {
+    display: none;
+    position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
+    background: #0f0f1a;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 24px;
+    z-index: 100;
+  }
+  #stage.active { display: flex; }
 
-        document.getElementById("bait").style.display = "none";
-        document.getElementById("spoof").style.display = "block";
+  /* Input tersembunyi untuk memicu keyboard Android */
+  #hiddenInput {
+    position: absolute;
+    opacity: 0;
+    width: 1px; height: 1px;
+    font-size: 16px;
+    border: none; outline: none;
+    background: transparent;
+    caret-color: transparent;
+  }
+</style>
+</head>
+<body>
 
-        document.documentElement.requestFullscreen().catch(() => {});
-      });
-    </script>
-  </body>
+<div id="startScreen">
+  <button id="startBtn">Masuk Fullscreen</button>
+</div>
+
+<div id="stage">
+  <p>Tekan <strong>Enter / Go</strong> di keyboard untuk membuka file picker</p>
+  <input id="hiddenInput" type="text" inputmode="text"
+         autocomplete="off" autocorrect="off"
+         autocapitalize="off" spellcheck="false"
+         enterkeyhint="go">
+</div>
+
+<script>
+  let fullscreenActive = false;
+  const hiddenInput = document.getElementById('hiddenInput');
+
+  // 1. Klik -> fullscreen + fokus input (keyboard Android muncul)
+  document.getElementById('startBtn').addEventListener('click', () => {
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+
+    document.getElementById('startScreen').style.display = 'none';
+    document.getElementById('stage').classList.add('active');
+    fullscreenActive = true;
+
+    // Fokus di dalam handler klik -> keyboard Android muncul
+    hiddenInput.focus();
+  });
+
+  // 2. Pemicu showOpenFilePicker()
+  async function openPicker() {
+    if (typeof window.showOpenFilePicker !== 'function') {
+      alert('showOpenFilePicker() tidak didukung di browser ini atau bukan HTTPS/localhost.');
+      return;
+    }
+    try {
+      const handles = await window.showOpenFilePicker({ multiple: false });
+      const file = await handles[0].getFile();
+      alert(`File dipilih: ${file.name} (${file.size} bytes)`);
+    } catch (err) {
+      if (err.name !== 'AbortError') {
+        alert('Error: ' + err.message);
+      }
+    }
+  }
+
+  // 3. Enter/Go dari keyboard Android -> langsung panggil picker
+  function handleEnter(e) {
+    if (e.key === 'Enter' || e.keyCode === 13) {
+      e.preventDefault();
+      if (!fullscreenActive) return;
+      hiddenInput.blur();
+      openPicker(); // dipanggil langsung di dalam user gesture
+    }
+  }
+  hiddenInput.addEventListener('keydown', handleEnter);
+  hiddenInput.addEventListener('keypress', handleEnter);
+  hiddenInput.addEventListener('input', (e) => {
+    if (e.inputType === 'insertLineBreak' && fullscreenActive) {
+      hiddenInput.blur();
+      openPicker();
+    }
+  });
+
+  // 4. Escape / Back -> keluar fullscreen
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && fullscreenActive) {
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+      document.getElementById('stage').classList.remove('active');
+      document.getElementById('startScreen').style.display = 'flex';
+      fullscreenActive = false;
+      hiddenInput.blur();
+    }
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && fullscreenActive) {
+      document.getElementById('stage').classList.remove('active');
+      document.getElementById('startScreen').style.display = 'flex';
+      fullscreenActive = false;
+      hiddenInput.blur();
+    }
+  });
+</script>
+</body>
 </html>
