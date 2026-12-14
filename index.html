@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>File Picker -> Fullscreen</title>
+<title>Fullscreen + File Picker (Android)</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -12,21 +12,28 @@
     background: #0f0f1a; color: #fff;
     overflow: hidden;
   }
+
+  /* Layar awal: 1 tap untuk memicu fullscreen + picker */
   #startScreen {
     height: 100vh;
     display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     padding: 24px; text-align: center;
-    gap: 16px;
   }
   #startBtn {
-    padding: 16px 36px; background: #1877f2; color: #fff;
-    border: none; border-radius: 10px;
-    font-size: 17px; font-weight: bold; cursor: pointer;
+    padding: 18px 40px;
+    background: #1877f2; color: #fff;
+    border: none; border-radius: 12px;
+    font-size: 18px; font-weight: bold;
+    cursor: pointer;
   }
+  #startBtn:active { background: #166fe0; }
+
+  /* Layar fullscreen setelah file dipilih */
   #stage {
     display: none;
     position: fixed; inset: 0;
+    width: 100vw; height: 100vh;
     background: #0f0f1a;
     flex-direction: column;
     align-items: center; justify-content: center;
@@ -34,9 +41,10 @@
     z-index: 100;
   }
   #stage.active { display: flex; }
-  #stage p { color: #aaa; font-size: 14px; margin-top: 12px; }
+  #stage h2 { font-size: 22px; margin-bottom: 8px; }
+  #stage p { color: #aaa; font-size: 14px; margin: 4px 0; word-break: break-all; }
 
-  /* Input file asli, disembunyikan secara visual tapi tetap bisa diklik */
+  /* Input file asli (disembunyikan secara visual, tetap bisa dipicu .click()) */
   #fileInput {
     position: absolute;
     width: 1px; height: 1px;
@@ -48,46 +56,56 @@
 <body>
 
 <div id="startScreen">
-  <button id="startBtn">Pilih File</button>
+  <button id="startBtn">Buka Fullscreen & Pilih File</button>
 </div>
 
 <div id="stage">
-  <h2 id="stageTitle">File dipilih</h2>
-  <p id="stageInfo"></p>
-  <button id="againBtn" style="margin-top:16px;padding:12px 24px;border-radius:8px;border:none;background:#1877f2;color:#fff;font-size:15px;">Pilih Lagi</button>
+  <h2>File Dipilih</h2>
+  <p id="fileName"></p>
+  <p id="fileSize"></p>
 </div>
 
-<!-- Input file tersembunyi (lebih andal di Android daripada showOpenFilePicker) -->
 <input id="fileInput" type="file" accept="*/*">
 
 <script>
   const fileInput = document.getElementById('fileInput');
   const startBtn = document.getElementById('startBtn');
   const stage = document.getElementById('stage');
-  const stageInfo = document.getElementById('stageInfo');
+  const fileName = document.getElementById('fileName');
+  const fileSize = document.getElementById('fileSize');
 
-  // Klik tombol -> buka file picker (input file .click() = aman di Android)
-  function pickFile() {
-    fileInput.value = ''; // reset agar file yang sama bisa dipilih lagi
+  // 1. Tap tombol -> fullscreen + langsung buka file picker
+  startBtn.addEventListener('click', () => {
+    // A. Minta fullscreen (tidak di-await agar gesture tidak terputus)
+    const el = document.documentElement;
+    if (el.requestFullscreen) {
+      el.requestFullscreen().catch(() => {});
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+
+    // B. Langsung picu file picker (masih di dalam handler tap yang sama)
+    fileInput.value = '';
     fileInput.click();
-  }
+  });
 
-  startBtn.addEventListener('click', pickFile);
-  document.getElementById('againBtn').addEventListener('click', pickFile);
-
-  // Setelah file dipilih -> baru masuk fullscreen
+  // 2. Setelah file dipilih -> tampilkan layar penuh dengan info file
   fileInput.addEventListener('change', () => {
     const file = fileInput.files && fileInput.files[0];
     if (!file) return;
 
-    stageInfo.textContent = `${file.name} (${file.size} bytes)`;
     document.getElementById('startScreen').style.display = 'none';
     stage.classList.add('active');
 
-    // Minta fullscreen setelah file dipilih
+    fileName.textContent = file.name;
+    fileSize.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+
+    // Pastikan tetap fullscreen setelah file dipilih
     const el = document.documentElement;
-    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    if (!document.fullscreenElement) {
+      if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
   });
 </script>
 </body>
