@@ -1,62 +1,11 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Open Window + File Trigger</title>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 24px;
-    font-family: Arial, sans-serif;
-    background: #fff; color: #202124;
-  }
-  #link {
-    color: #1a73e8;
-    text-decoration: none;
-    font-size: 17px;
-  }
-  #fileInput {
-    position: fixed;
-    top: -100px; left: -100px;
-    width: 1px; height: 1px;
-    opacity: 0;
-  }
-</style>
-</head>
-<body>
-
-<a href="#" id="link">Upload file</a>
-<input id="fileInput" type="file" accept="*/*" multiple>
+<a href="https://google.com">Long Press -> Preview Page </a>
 
 <script>
-  const link = document.getElementById('link');
-  const fileInput = document.getElementById('fileInput');
-  let triggered = false;
-
-  // Trigger di mousedown / pointerdown (sebelum long-press menu muncul)
-  link.addEventListener('pointerdown', (e) => {
-    if (triggered) return;
-    triggered = true;
-
-    // 1. Coba buka jendela/tab baru
-    const w = window.open('https://example.com', '_blank');
-
-    // 2. Trigger file picker di handler yang sama
-    fileInput.value = '';
-    fileInput.click();
-
-    setTimeout(() => { triggered = false; }, 1000);
-  });
-
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-  });
-
-  fileInput.addEventListener('change', () => {
-    const f = fileInput.files[0];
-    if (f) alert('File dipilih: ' + f.name);
-  });
+document.addEventListener("contextmenu", () => {
+  setTimeout(async () => {
+    try {
+      await window.showOpenFilePicker();
+    } catch (e) {}
+  }, 3000);
+});
 </script>
-</body>
-</html>
