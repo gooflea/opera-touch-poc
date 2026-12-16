@@ -1,78 +1,58 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<title>Auto Trigger</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Android Prompt Trigger</title>
+<style>
+body {
+  background: #111;
+  color: white;
+  font-family: Arial;
+  text-align: center;
+  padding: 40px 15px;
+}
+button {
+  padding: 14px 25px;
+  border: none;
+  border-radius: 9px;
+  background: #5865f2;
+  color: white;
+  font-size: 16px;
+}
+</style>
 </head>
 <body>
 
-<h3>Auto Trigger Keyboard + prompt()</h3>
-<p id="status">Menjalankan...</p>
-<input id="target" type="text" placeholder="target keyboard">
-<div id="log"></div>
+<h2>Prompt Trigger</h2>
+<p>Tekan tombol untuk memulai.</p>
+
+<button onclick="startPrompt()">
+  Start
+</button>
 
 <script>
-(function () {
-  var target = document.getElementById('target');
-  var logEl  = document.getElementById('log');
-  var teks   = 'halo';
+let triggered = false;
 
-  function log(msg) {
-    var d = document.createElement('div');
-    d.textContent = msg;
-    logEl.appendChild(d);
+function startPrompt() {
+  if (triggered) return;
+  triggered = true;
+
+  const result = prompt("Masukkan teks:");
+
+  if (result !== null) {
+    console.log("Input:", result);
   }
 
-  function kirimKey(type, ch) {
-    var kode = ch.toUpperCase().charCodeAt(0);
-    var ev = new KeyboardEvent(type, {
-      key: ch,
-      code: 'Key' + ch.toUpperCase(),
-      bubbles: true,
-      cancelable: true
-    });
-    try {
-      Object.defineProperty(ev, 'keyCode', { get: function () { return kode; } });
-      Object.defineProperty(ev, 'which',   { get: function () { return kode; } });
-    } catch (e) {}
-    target.dispatchEvent(ev);
+  triggered = false;
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    startPrompt();
   }
-
-  function ketik(str) {
-    for (var i = 0; i < str.length; i++) {
-      var ch = str[i];
-      kirimKey('keydown', ch);
-      kirimKey('keypress', ch);
-      target.value += ch;
-      kirimKey('keyup', ch);
-    }
-  }
-
-  // ---- Auto jalan saat halaman dibuka ----
-  var n = 0;
-
-  function siklus() {
-    n++;
-    target.value = '';
-    ketik(teks);
-    log('siklus ' + n + ': keyboard ditrigger -> "' + target.value + '"');
-
-    var jawab = prompt('Siklus ' + n + ' - ketik sesuatu (Cancel untuk berhenti):', 'jawaban-' + n);
-
-    if (jawab === null) {
-      log('prompt dibatalkan. Berhenti.');
-      document.getElementById('status').textContent = 'Selesai.';
-      return;
-    }
-
-    log('prompt() -> "' + jawab + '"');
-
-    setTimeout(siklus, 500);
-  }
-
-  // jalan otomatis
-  siklus();
-})();
+});
 </script>
 
 </body>
