@@ -1,24 +1,45 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="id">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prompt Test</title>
+<title>Popup Prompt Test</title>
 </head>
 <body>
-<button id="test">Test about:blank</button>
+
+<button onclick="testPopup()">Test Window Prompt</button>
 
 <script>
-document.getElementById("test").onclick = () => {
-  const frame = document.createElement("iframe");
+function testPopup() {
+  const popup = window.open(
+    "about:blank",
+    "_blank",
+    "width=400,height=300"
+  );
 
-  frame.src = "about:blank";
-  frame.style.display = "none";
+  if (!popup) {
+    alert("Popup diblokir browser");
+    return;
+  }
 
-  document.body.appendChild(frame);
+  popup.document.write(`
+    <!DOCTYPE html>
+    <html>
+    <body>
+      <h3>About Blank Test</h3>
+      <script>
+        const value = prompt("Masukkan teks:");
+        document.body.innerHTML +=
+          "<p>Hasil: " + String(value) + "</p>";
+      <\/script>
+    </body>
+    </html>
+  `);
 
-  frame.contentWindow.prompt("Test prompt about:blank");
-};
+  popup.document.close();
+}
 </script>
+
 </body>
 </html>
