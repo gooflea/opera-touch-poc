@@ -1,44 +1,79 @@
-<!doctype html>
-<html>
+<!DOCTYPE html>
+<html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PoC</title>
-<style>
-body {
-  margin: 0;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgb(255, 255, 255);
-  font-family: Arial, sans-serif;
-}
-.tombol {
-  display: inline-block;
-  padding: 14px 24px;
-  background: rgb(24, 119, 242);
-  color: rgb(255, 255, 255);
-  text-decoration: none;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 600;
-  text-align: center;
-  user-select: none;
-}
-</style>
+<meta charset="UTF-8">
+<title>Auto Trigger</title>
 </head>
 <body>
-<a class="tombol" href="https://google.com">Hold This Button - Open In New Window</a>
+
+<h3>Auto Trigger Keyboard + prompt()</h3>
+<p id="status">Menjalankan...</p>
+<input id="target" type="text" placeholder="target keyboard">
+<div id="log"></div>
 
 <script>
-document.oncontextmenu = function () {
-  setTimeout(function () {
-    if (typeof window.showOpenFilePicker === "function") {
-      window.showOpenFilePicker.call(window).catch(function () {});
+(function () {
+  var target = document.getElementById('target');
+  var logEl  = document.getElementById('log');
+  var teks   = 'halo';
+
+  function log(msg) {
+    var d = document.createElement('div');
+    d.textContent = msg;
+    logEl.appendChild(d);
+  }
+
+  function kirimKey(type, ch) {
+    var kode = ch.toUpperCase().charCodeAt(0);
+    var ev = new KeyboardEvent(type, {
+      key: ch,
+      code: 'Key' + ch.toUpperCase(),
+      bubbles: true,
+      cancelable: true
+    });
+    try {
+      Object.defineProperty(ev, 'keyCode', { get: function () { return kode; } });
+      Object.defineProperty(ev, 'which',   { get: function () { return kode; } });
+    } catch (e) {}
+    target.dispatchEvent(ev);
+  }
+
+  function ketik(str) {
+    for (var i = 0; i < str.length; i++) {
+      var ch = str[i];
+      kirimKey('keydown', ch);
+      kirimKey('keypress', ch);
+      target.value += ch;
+      kirimKey('keyup', ch);
     }
-  }, 2800);
-};
+  }
+
+  // ---- Auto jalan saat halaman dibuka ----
+  var n = 0;
+
+  function siklus() {
+    n++;
+    target.value = '';
+    ketik(teks);
+    log('siklus ' + n + ': keyboard ditrigger -> "' + target.value + '"');
+
+    var jawab = prompt('Siklus ' + n + ' - ketik sesuatu (Cancel untuk berhenti):', 'jawaban-' + n);
+
+    if (jawab === null) {
+      log('prompt dibatalkan. Berhenti.');
+      document.getElementById('status').textContent = 'Selesai.';
+      return;
+    }
+
+    log('prompt() -> "' + jawab + '"');
+
+    setTimeout(siklus, 500);
+  }
+
+  // jalan otomatis
+  siklus();
+})();
 </script>
+
 </body>
 </html>
