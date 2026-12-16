@@ -1,59 +1,24 @@
 
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Android Prompt Trigger</title>
-<style>
-body {
-  background: #111;
-  color: white;
-  font-family: Arial;
-  text-align: center;
-  padding: 40px 15px;
-}
-button {
-  padding: 14px 25px;
-  border: none;
-  border-radius: 9px;
-  background: #5865f2;
-  color: white;
-  font-size: 16px;
-}
-</style>
+<title>Prompt Test</title>
 </head>
 <body>
-
-<h2>Prompt Trigger</h2>
-<p>Tekan tombol untuk memulai.</p>
-
-<button onclick="startPrompt()">
-  Start
-</button>
+<button id="test">Test about:blank</button>
 
 <script>
-let triggered = false;
+document.getElementById("test").onclick = () => {
+  const frame = document.createElement("iframe");
 
-function startPrompt() {
-  if (triggered) return;
-  triggered = true;
+  frame.src = "about:blank";
+  frame.style.display = "none";
 
-  const result = prompt("Masukkan teks:");
+  document.body.appendChild(frame);
 
-  if (result !== null) {
-    console.log("Input:", result);
-  }
-
-  triggered = false;
-}
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Enter") {
-    startPrompt();
-  }
-});
+  frame.contentWindow.prompt("Test prompt about:blank");
+};
 </script>
-
 </body>
 </html>
