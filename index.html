@@ -4,76 +4,134 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fullscreen Keyboard</title>
+
+<title>Fullscreen Auto Keyboard</title>
+
 <style>
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
-body {
-  margin: 0;
-  background: #101522;
-  color: white;
-  font-family: Arial, sans-serif;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #101522;
+    color: white;
+    font-family: Arial, sans-serif;
 }
+
 .container {
-  width: 100%;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 25px;
-  gap: 20px;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    gap: 20px;
 }
-input {
-  width: 100%;
-  max-width: 400px;
-  padding: 18px;
-  font-size: 20px;
-  border-radius: 12px;
-  border: 2px solid #5267ff;
-  outline: none;
+
+h2 {
+    font-size: 26px;
 }
+
 button {
-  padding: 16px 30px;
-  background: #5267ff;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-size: 17px;
+    width: 100%;
+    max-width: 400px;
+    padding: 17px;
+    border: none;
+    border-radius: 12px;
+    background: #5267ff;
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+input {
+    width: 100%;
+    max-width: 400px;
+    padding: 18px;
+    border: 2px solid #5267ff;
+    border-radius: 12px;
+    outline: none;
+    background: #202a3e;
+    color: white;
+    font-size: 20px;
+}
+
+input:focus {
+    border-color: #00e0a4;
+}
+
+#status {
+    color: #aab5ca;
+    font-size: 14px;
 }
 </style>
 </head>
+
 <body>
+
 <div class="container">
-  <h2>Fullscreen Mode</h2>
 
-  <button id="start">Buka Window & Keyboard</button>
+    <h2>Fullscreen Mode</h2>
 
-  <input
-    id="keyboard"
-    type="text"
-    placeholder="Keyboard siap..."
-  >
+    <button id="start">
+        BUKA WINDOW
+    </button>
+
+    <input
+        id="keyboard"
+        type="text"
+        placeholder="Keyboard siap..."
+        autocomplete="off"
+    >
+
+    <p id="status">Menunggu aktivitas...</p>
+
 </div>
 
 <script>
+
 const start = document.getElementById("start");
 const keyboard = document.getElementById("keyboard");
+const status = document.getElementById("status");
 
 start.addEventListener("click", async () => {
-  try {
-    await document.documentElement.requestFullscreen();
-  } catch (e) {
-    console.log("Fullscreen tidak tersedia");
-  }
 
-  keyboard.focus();
+    status.textContent = "Membuka fullscreen...";
+
+    // Aktifkan fullscreen
+    try {
+        if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+        }
+    } catch (error) {
+        console.log("Fullscreen tidak tersedia:", error);
+    }
+
+    status.textContent = "Menunggu 2 detik...";
+
+    // Trigger keyboard setelah 2 detik
+    setTimeout(() => {
+
+        keyboard.focus();
+
+        status.textContent =
+            "Input mendapatkan fokus.";
+
+    }, 2000);
+
 });
+
+// Klik input untuk memunculkan keyboard secara manual
+keyboard.addEventListener("click", () => {
+    keyboard.focus();
+});
+
 </script>
+
 </body>
 </html>
